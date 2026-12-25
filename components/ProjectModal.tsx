@@ -53,7 +53,7 @@ export default function ProjectModal({
               <img 
                 src={project.image} 
                 alt={project.name}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover object-top"
               />
             ) : (
               <div className="w-full h-full" style={{ backgroundColor: `${project.color}22` }} />
