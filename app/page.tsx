@@ -1,5 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
+import { useState } from "react";
+import BigBangLoader from "@/components/BigBangLoader";
 import Navbar from "@/components/Navbar";
 import { useIsMobile } from "@/hooks/useIsMobile";
 
@@ -12,65 +14,20 @@ const AchievementsScene = dynamic(() => import("@/components/AchievementsScene")
 const ContactPlanet = dynamic(() => import("@/components/ContactPlanet"), { ssr: false });
 const MottoSection = dynamic(() => import("@/components/MottoSection"), { ssr: false });
 
-import { useState } from "react";
-import { AnimatePresence } from "framer-motion";
-import BigBangLoader from "@/components/BigBangLoader";
-
 export default function Home() {
   const isMobile = useIsMobile();
-  const [hasStarted, setHasStarted] = useState(false);
-
+  const [started, setStarted] = useState(false);
+  if (!started) return <BigBangLoader onEnter={() => setStarted(true)} />;
   return (
     <main className="relative bg-[#020010] min-h-screen overflow-x-hidden">
-      <AnimatePresence>
-        {!hasStarted ? (
-          <BigBangLoader key="loader" onEnter={() => setHasStarted(true)} />
-        ) : (
-          <div key="content">
-            {/* Sticky Navigation */}
-            <Navbar />
-
-            {/* Scene 1: Hero */}
-            <HeroScene isMobile={isMobile} />
-
-      {/* Divider */}
-      <div className="w-full h-px bg-gradient-to-r from-transparent via-[#ff003c33] to-transparent" />
-
-      {/* Scene 2: Journey */}
-      <JourneyScene />
-
-      {/* Divider */}
-      <div className="w-full h-px bg-gradient-to-r from-transparent via-[#ff1a5333] to-transparent" />
-
-      {/* Scene 3: Skills Galaxy */}
-      <SkillsGalaxy />
-
-      {/* Divider */}
-      <div className="w-full h-px bg-gradient-to-r from-transparent via-[#ff008033] to-transparent" />
-
-      {/* Scene 4: Projects Universe */}
+      <Navbar />
+      <HeroScene isMobile={isMobile} />
       <ProjectsUniverse />
-
-      {/* Divider */}
-      <div className="w-full h-px bg-gradient-to-r from-transparent via-[#ffd70033] to-transparent" />
-
-      {/* Scene 5: Achievements */}
+      <JourneyScene />
+      <SkillsGalaxy />
       <AchievementsScene />
-
-      {/* Divider */}
-      <div className="w-full h-px bg-gradient-to-r from-transparent via-[#ff003c33] to-transparent" />
-
-      {/* Motto */}
       <MottoSection />
-
-      {/* Divider */}
-      <div className="w-full h-px bg-gradient-to-r from-transparent via-[#ff003c33] to-transparent" />
-
-            {/* Scene 6: Contact */}
-            <ContactPlanet />
-          </div>
-        )}
-      </AnimatePresence>
+      <ContactPlanet />
     </main>
   );
 }

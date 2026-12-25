@@ -68,16 +68,16 @@ function CertificationsCanvas() {
 
 export default function AchievementsScene() {
   return (
-    <section id="achievements" className="relative w-full min-h-screen flex items-center justify-start overflow-hidden py-32 bg-transparent">
+    <section id="achievements" className="relative w-full  flex items-center justify-start overflow-hidden py-32 bg-transparent">
       <div className="absolute inset-0 pointer-events-none z-0">
         <CertificationsCanvas />
       </div>
 
-      <div className="relative z-10 w-full md:w-8/12 lg:w-7/12 md:ml-[16.66%] px-6">
+      <div className="relative z-10 w-full max-w-6xl mx-auto px-6">
         {/* Section Header */}
-        <div className="mb-20">
-          <p className="text-[#ff003c] text-sm md:text-base tracking-[0.5em] uppercase font-bold mb-8" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-            03 / Certifications
+        <div className="mb-10">
+          <p className="text-[#ff003c] text-sm md:text-base tracking-[0.12em] uppercase font-bold mb-8" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+            04 / Certifications
           </p>
           <h2 
             className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black uppercase leading-[1.1] text-white tracking-tighter"
@@ -85,13 +85,13 @@ export default function AchievementsScene() {
           >
             Proof of Work
           </h2>
-          <p className="mt-6 text-white/50 text-sm md:text-base font-medium max-w-md leading-relaxed" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+          <p className="mt-6 text-white/75 text-sm md:text-base font-medium max-w-md leading-relaxed" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
             Official credentials verifying technical proficiency and continuous learning.
           </p>
         </div>
 
         {/* Certifications Grid */}
-        <div className="grid md:grid-cols-2 gap-8 relative z-10">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 relative z-10">
           {certifications.map((cert, i) => (
             <motion.a
               key={i}
@@ -103,33 +103,30 @@ export default function AchievementsScene() {
               viewport={{ once: true, amount: 0.2 }}
               transition={{ delay: i * 0.1, duration: 0.8, ease: "easeOut" }}
               whileHover={{ y: -10 }}
-              className="glass-strong rounded-[2.5rem] overflow-hidden border border-white/10 hover:border-[#ff003c]/50 transition-all duration-500 group flex flex-col bg-black/40 interactive shadow-2xl"
+              className="glass-strong rounded-3xl overflow-hidden border border-white/10 hover:border-[#ff003c]/50 transition-all duration-500 group flex flex-col bg-black/40 interactive shadow-2xl"
             >
               {/* Image Preview Container */}
-              <div className="relative h-64 overflow-hidden bg-black/20">
+              <div className="relative h-36 overflow-hidden bg-black/20">
                 <img 
                   src={cert.image} 
                   alt={cert.name}
-                  className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700 opacity-60 group-hover:opacity-100"
+                  className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700 object-top"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent" />
                 
-                {/* Status Badge */}
-                <div className="absolute top-6 left-6 px-4 py-1.5 rounded-full bg-[#ff003c] text-white text-[10px] font-black tracking-widest uppercase shadow-lg">
-                  Verified
-                </div>
+                
+
               </div>
 
-              <div className="p-8 flex-grow flex flex-col">
-                <p className="text-[#ff4d79] text-[10px] font-black tracking-[0.3em] uppercase mb-3" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+              <div className="p-4 flex-grow flex flex-col">
+                <p className="text-[#ff4d79] text-[13px] font-black tracking-[0.12em] uppercase mb-3" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
                   {cert.issuer}
                 </p>
-                <h3 className="font-bold text-white text-xl leading-tight mb-6 group-hover:text-[#ff003c] transition-colors line-clamp-2" style={{ fontFamily: "'Orbitron', sans-serif" }}>
+                <h3 className="font-bold text-white text-base leading-snug mb-6 group-hover:text-[#ff003c] transition-colors " style={{ fontFamily: "'Orbitron', sans-serif" }}>
                   {cert.name}
                 </h3>
                 
                 <div className="mt-auto flex items-center justify-between pt-6 border-t border-white/5">
-                  <span className="text-[10px] text-white/40 font-bold uppercase tracking-[0.2em] group-hover:text-white transition-colors" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+                  <span className="text-[13px] text-white/75 font-bold uppercase tracking-[0.12em] group-hover:text-white transition-colors" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
                     View Certificate
                   </span>
                   <div className="w-8 h-8 rounded-full border border-white/10 flex items-center justify-center group-hover:border-[#ff003c] group-hover:bg-[#ff003c] transition-all duration-500">

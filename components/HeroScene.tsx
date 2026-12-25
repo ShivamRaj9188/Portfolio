@@ -1,10 +1,9 @@
 "use client";
-import { useRef, useMemo, useEffect } from "react";
+import { useRef, useMemo } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Float, Torus, Box, Sphere, Line } from "@react-three/drei";
+import { Float, Torus, Box, Sphere } from "@react-three/drei";
 import * as THREE from "three";
-import { motion } from "framer-motion";
-import { developer } from "@/data/portfolio";
+import { developer, experience } from "@/data/portfolio";
 
 // Dense starfield using BufferGeometry
 function Starfield({ count = 2000 }: { count?: number }) {
@@ -118,50 +117,7 @@ function TorusRing({ position, color, radius }: { position: [number, number, num
   );
 }
 
-// Neural network node
-function NeuralNode({ position, color }: { position: [number, number, number]; color: string }) {
-  const ref = useRef<THREE.Mesh>(null);
-  useFrame(({ clock }) => {
-    if (ref.current) {
-      ref.current.scale.setScalar(1 + Math.sin(clock.elapsedTime * 2 + position[0]) * 0.15);
-    }
-  });
-  return (
-    <Sphere ref={ref} args={[0.12, 16, 16]} position={position}>
-      <meshPhongMaterial color={color} emissive={color} emissiveIntensity={0.8} />
-    </Sphere>
-  );
-}
-
 // Neural connections
-function NeuralConnections() {
-  const nodes: [number, number, number][] = [
-    [-2, 1, -2], [0, 2, -3], [2, 0.5, -2],
-    [-1.5, -1, -2], [1.5, -1, -2.5], [0, -0.5, -1.5],
-    [-3, 0, -3], [3, 1, -3], [0, 3, -4],
-  ];
-  const colors = ["#ff003c", "#ff1a53", "#ff0080", "#ffd700", "#ff003c", "#ff1a53", "#ff0080", "#ff003c", "#ff1a53"];
-
-  return (
-    <group>
-      {nodes.map((pos, i) => (
-        <NeuralNode key={i} position={pos} color={colors[i % colors.length]} />
-      ))}
-      {nodes.map((a, i) =>
-        nodes.slice(i + 1, i + 3).map((b, j) => (
-          <Line
-            key={`${i}-${j}`}
-            points={[a, b]}
-            color="#ff003c"
-            lineWidth={0.5}
-            transparent
-            opacity={0.3}
-          />
-        ))
-      )}
-    </group>
-  );
-}
 
 // Camera drift
 function CameraRig() {
@@ -188,20 +144,19 @@ function HeroCanvas({ isMobile }: { isMobile: boolean }) {
 
       <Starfield count={isMobile ? 1500 : 3000} />
       <Nebula />
-      <NeuralConnections />
 
-      {/* Floating cubes */}
+      <group scale={[1.75, 1.35, 1]}>
       <FloatingCube position={[-4, 2, -2]} color="#ff003c" speed={0.5} />
       <FloatingCube position={[4, -1, -3]} color="#ff1a53" speed={0.3} />
       <FloatingCube position={[-5, -2, -4]} color="#ff0080" speed={0.7} />
       <FloatingCube position={[5, 3, -5]} color="#ffd700" speed={0.4} />
-      <FloatingCube position={[0, -3, -2]} color="#ff003c" speed={0.6} />
+      
       <FloatingCube position={[3, 2, -1]} color="#ff0080" speed={0.35} />
 
-      {/* Torus rings */}
-      <TorusRing position={[-3, 0, -4]} color="#ff003c" radius={1.5} />
-      <TorusRing position={[3, 1, -5]} color="#ff1a53" radius={2} />
-      <TorusRing position={[0, -2, -3]} color="#ff0080" radius={1} />
+      
+      <TorusRing position={[-5, 0.6, -4]} color="#ff003c" radius={1.5} />
+      <TorusRing position={[5.4, -0.6, -5]} color="#ff1a53" radius={2} />
+      </group>
 
       <CameraRig />
     </Canvas>
@@ -209,129 +164,31 @@ function HeroCanvas({ isMobile }: { isMobile: boolean }) {
 }
 
 export default function HeroScene({ isMobile }: { isMobile: boolean }) {
-  const scrollTo = (id: string) => {
-    document.querySelector(id)?.scrollIntoView({ behavior: "smooth" });
-  };
-
+  const job = experience[0];
+  const [first, last] = developer.name.split(" ");
   return (
-    <section id="home" className="relative w-full min-h-screen flex items-center justify-center overflow-hidden">
+    <section id="home" className="relative w-full min-h-screen flex items-center overflow-hidden">
       <HeroCanvas isMobile={isMobile} />
-
-      {/* Hero content overlay */}
-      <motion.div 
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1.5, delay: 0.2 }}
-        className="relative z-10 w-full h-full flex items-center justify-center px-6 pt-20 pointer-events-none"
-      >
-        
-        <div className="flex flex-col items-center justify-center text-center">
-          {/* Tagline */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.5, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
-            className="overflow-hidden mb-8"
-          >
-            <p className="text-[#ff003c] text-sm md:text-base tracking-[0.5em] uppercase font-bold" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-              Portfolio 2026
-            </p>
-          </motion.div>
- 
-          {/* Name + Role */}
-          <div className="flex flex-col items-center justify-center relative">
-            <motion.h1
-              initial={{ y: 200, opacity: 0, filter: "blur(10px)" }}
-              animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
-              transition={{ duration: 1.8, ease: [0.16, 1, 0.3, 1], delay: 0.4 }}
-              className="text-4xl sm:text-6xl md:text-[9vw] font-black uppercase leading-[0.85] text-white tracking-tighter"
-              style={{ fontFamily: "'Orbitron', sans-serif" }}
-            >
-              {developer.name.split(" ")[0]}
-            </motion.h1>
-            
-            <motion.h1
-              initial={{ y: 200, opacity: 0, filter: "blur(10px)" }}
-              animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
-              transition={{ duration: 1.8, ease: [0.16, 1, 0.3, 1], delay: 0.5 }}
-              className="text-4xl sm:text-6xl md:text-[9vw] font-black uppercase leading-[0.85] text-transparent bg-clip-text bg-gradient-to-r from-[#ff003c] to-[#cc0030] tracking-tighter"
-              style={{ fontFamily: "'Orbitron', sans-serif" }}
-            >
-              {developer.name.split(" ")[1]}
-            </motion.h1>
-          </div>
-
-          {/* Target Role */}
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.5, ease: [0.16, 1, 0.3, 1], delay: 0.7 }}
-            className="mt-6 text-white/60 text-sm md:text-lg tracking-[0.3em] uppercase font-bold"
-            style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-          >
-            {developer.title}
-          </motion.p>
-
-          {/* Professional Headline + CTA */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 1.5, delay: 1.2 }}
-            className="mt-10 flex flex-col items-center gap-6 pointer-events-auto"
-          >
-            <p className="text-white/50 max-w-lg text-sm md:text-base font-medium leading-relaxed" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-              {developer.headline}
-            </p>
-            
-            <div className="flex flex-col sm:flex-row items-center gap-4 mt-4 pointer-events-auto">
-              <button
-                onClick={() => scrollTo("#projects")}
-                className="w-full sm:w-auto px-10 py-5 rounded-full bg-white text-black font-black text-xs tracking-[0.3em] uppercase hover:scale-105 hover:bg-[#ff003c] hover:text-white transition-all duration-300 interactive shadow-[0_0_40px_rgba(255,0,60,0.3)]"
-                style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-              >
-                Explore Work
-              </button>
-              
-              <div className="flex flex-row items-center gap-3 w-full sm:w-auto mt-4 sm:mt-0">
-                <a
-                  href={developer.resumeFile}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full sm:w-auto px-8 py-5 rounded-full border border-[#ff003c]/40 text-white font-black text-xs tracking-[0.3em] uppercase hover:scale-105 hover:bg-[#ff003c]/10 hover:border-[#ff003c] transition-all duration-300 interactive shadow-[0_0_40px_rgba(255,0,60,0.1)] text-center flex-1"
-                  style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-                >
-                  View CV
-                </a>
-                <a
-                  href={developer.resumeFile}
-                  download="Shivam_Raj_CV.pdf"
-                  className="p-5 rounded-full border border-[#ff003c]/40 text-white hover:scale-105 hover:bg-[#ff003c]/10 hover:border-[#ff003c] transition-all duration-300 interactive shadow-[0_0_40px_rgba(255,0,60,0.1)] flex items-center justify-center shrink-0"
-                  title="Download CV"
-                >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
-                </a>
-              </div>
-            </div>
-          </motion.div>
+      <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse 60% 55% at 50% 52%, #020010 35%, transparent 100%)" }} />
+      <div className="relative z-10 w-full max-w-6xl mx-auto px-6 pt-24 flex flex-col items-center text-center" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+        <a href={job.link} className="mb-7 inline-flex items-center gap-3 rounded-full border border-white/20 bg-[#0c0712] px-5 py-2.5 text-base text-white">
+          <span className="w-2 h-2 rounded-full bg-[#ff003c]" />{job.title} at {job.provider}
+        </a>
+        <h1 className="font-black uppercase leading-[0.92] tracking-tighter text-white text-[15vw] md:text-[9vw]" style={{ fontFamily: "'Orbitron', sans-serif" }}>
+          {first}<br /><span className="text-[#ff1f4f]">{last}</span>
+        </h1>
+        <p className="mt-7 text-xl md:text-2xl font-bold text-white">{developer.title}</p>
+        <p className="mt-3 max-w-xl text-lg leading-relaxed text-white/85">{developer.headline}</p>
+        <div className="mt-9 flex flex-wrap items-center gap-4 pointer-events-auto">
+          <a href="#projects" className="px-8 py-4 rounded-full font-bold text-base bg-white text-black">Explore Work</a>
+          <a href={developer.resumeFile} className="px-8 py-4 rounded-full font-bold text-base border border-white/40 text-white">View CV</a>
         </div>
-
-        {/* Scroll indicator */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 2, duration: 1 }}
-          className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3"
-        >
-          <span className="text-[10px] text-white/30 tracking-widest font-bold" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-            SCROLL
-          </span>
-          <motion.div
-            animate={{ y: [0, 10, 0] }}
-            transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-            className="w-[2px] h-10 bg-gradient-to-b from-[#ff003c] to-transparent rounded-full"
-          />
-        </motion.div>
-      </motion.div>
+        <div className="mt-8 flex flex-wrap gap-x-7 gap-y-2 text-base text-white/85">
+          <a href={developer.github} className="underline underline-offset-4 decoration-[#ff003c]">GitHub</a>
+          <a href={developer.linkedin} className="underline underline-offset-4 decoration-[#ff003c]">LinkedIn</a>
+          <a href={developer.leetcode} className="underline underline-offset-4 decoration-[#ff003c]">LeetCode</a>
+        </div>
+      </div>
     </section>
   );
 }

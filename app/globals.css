@@ -41,7 +41,7 @@ body {
 
 /* Premium Glassmorphism */
 .glass {
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(12, 7, 18, 0.82);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.05);
@@ -49,10 +49,10 @@ body {
 }
 
 .glass-strong {
-  background: rgba(140, 158, 255, 0.02);
+  background: rgba(12, 7, 18, 0.88);
   backdrop-filter: blur(40px);
   -webkit-backdrop-filter: blur(40px);
-  border: 1px solid rgba(140, 158, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: 0 16px 48px 0 rgba(0, 0, 0, 0.5);
 }
 

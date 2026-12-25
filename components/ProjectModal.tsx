@@ -16,9 +16,13 @@ export default function ProjectModal({
   useEffect(() => {
     const originalStyle = window.getComputedStyle(document.body).overflow;
     document.body.style.overflow = "hidden";
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", esc);
     return () => {
+      window.removeEventListener("keydown", esc);
       document.body.style.overflow = originalStyle;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -31,6 +35,7 @@ export default function ProjectModal({
         className="fixed inset-0 z-[9999] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto"
         style={{ overscrollBehavior: 'contain' }}
         onClick={onClose}
+        data-lenis-prevent
         onWheel={(e) => e.stopPropagation()}
         onTouchMove={(e) => e.stopPropagation()}
       >
@@ -40,74 +45,54 @@ export default function ProjectModal({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
           transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="glass-strong rounded-[2.5rem] max-w-3xl w-full relative overflow-hidden shadow-2xl flex flex-col max-h-[90vh]"
+          className="bg-[#0c0712] rounded-3xl max-w-4xl w-full relative overflow-y-auto shadow-2xl max-h-[90vh]"
           style={{
             border: `1px solid ${project.color}33`,
-            boxShadow: `0 20px 60px -10px ${project.color}40, 0 0 20px ${project.color}22 inset`
+            boxShadow: `0 20px 60px -10px ${project.color}40`
           }}
           onClick={(e) => e.stopPropagation()}
         >
+          <div className="sticky top-0 z-20 flex items-center justify-between gap-4 px-5 md:px-10 py-4 bg-[#0c0712] border-b border-white/15">
+            <h2 className="text-xl md:text-3xl font-black uppercase tracking-tight leading-tight" style={{ color: project.color, fontFamily: "'Orbitron', sans-serif" }}>
+              {project.name}
+            </h2>
+            <button onClick={onClose} autoFocus aria-label="Close" className="shrink-0 px-5 py-2.5 rounded-full border border-white/40 text-white text-base font-bold" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+              Close
+            </button>
+          </div>
+
           {/* Hero Image Section */}
-          <div className="relative w-full h-72 md:h-96 overflow-hidden flex-shrink-0">
+          <div className="relative w-full overflow-hidden border-b border-white/15">
             {project.image ? (
               <img 
                 src={project.image} 
                 alt={project.name}
-                className="w-full h-full object-cover object-top"
+                className="w-full h-auto md:h-[300px] md:object-cover md:object-top block"
               />
             ) : (
               <div className="w-full h-full" style={{ backgroundColor: `${project.color}22` }} />
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent" />
-            
-            {/* Project Accent Glow */}
-            <div
-              className="absolute -inset-10 opacity-30 pointer-events-none animate-pulse-slow"
-              style={{
-                background: `radial-gradient(circle at 50% 0%, ${project.color}, transparent 70%)`,
-                filter: "blur(40px)"
-              }}
-            />
-
-            {/* Floating Close Button */}
-            <button
-              onClick={onClose}
-              className="absolute top-6 right-6 w-12 h-12 rounded-full flex items-center justify-center glass-strong border border-white/20 text-white hover:bg-[#ff003c] hover:border-[#ff003c] transition-all duration-300 z-50 group shadow-lg"
-            >
-              <span className="transform group-hover:rotate-90 transition-transform duration-300 font-bold">✕</span>
-            </button>
           </div>
 
           <div 
-            className="p-6 md:p-12 relative z-10 overflow-y-auto custom-scrollbar flex-1"
+            className="p-5 md:p-10"
             style={{ overscrollBehavior: 'contain' }}
-            onWheel={(e) => e.stopPropagation()}
+            data-lenis-prevent
+        onWheel={(e) => e.stopPropagation()}
           >
-            {/* Header */}
-            <div className="mb-10">
-              <div className="flex items-center gap-3 mb-4">
-                <span className="w-3 h-3 rounded-full" style={{ background: project.color, boxShadow: `0 0 15px ${project.color}` }} />
-                <span className="text-xs tracking-[0.3em] text-white/60 uppercase font-black" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-                  System Overview
-                </span>
-              </div>
-              <h2 className="cinematic-title text-2xl sm:text-4xl md:text-6xl mb-3" style={{ color: project.color, textShadow: `0 0 30px ${project.color}88` }}>
-                {project.name}
-              </h2>
-              <p className="text-white/60 text-sm tracking-widest uppercase font-medium" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-                {project.tagline}
-              </p>
-            </div>
+            <p className="text-white text-xl md:text-2xl font-bold mb-4" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+              {project.tagline}
+            </p>
 
             {/* Description */}
-            <p className="text-white/80 text-sm leading-relaxed mb-8" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+            <p className="text-white/90 text-[17px] leading-relaxed mb-8 max-w-[68ch]" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
               {project.description}
             </p>
 
             <div className="grid md:grid-cols-2 gap-8 mb-10">
               {/* Features */}
               <div>
-                <p className="cinematic-subtitle text-[10px] text-white/40 mb-4">
+                <p className="text-lg font-bold text-white mb-4" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
                   Core Features
                 </p>
                 <ul className="space-y-3">
@@ -117,7 +102,7 @@ export default function ProjectModal({
                       initial={{ opacity: 0, x: -10 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: 0.1 + i * 0.05 }}
-                      className="flex items-start gap-3 text-sm text-white/70"
+                      className="flex items-start gap-3 text-base text-white/90"
                       style={{ fontFamily: "'Space Grotesk', sans-serif" }}
                     >
                       <span className="w-1.5 h-1.5 rounded-full flex-shrink-0 mt-1.5" style={{ background: project.color, boxShadow: `0 0 8px ${project.color}` }} />
@@ -129,7 +114,7 @@ export default function ProjectModal({
 
               {/* Tech Stack */}
               <div>
-                <p className="cinematic-subtitle text-[10px] text-white/40 mb-4">
+                <p className="text-lg font-bold text-white mb-4" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
                   Tech Stack
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -139,12 +124,11 @@ export default function ProjectModal({
                       initial={{ opacity: 0, scale: 0.9 }}
                       animate={{ opacity: 1, scale: 1 }}
                       transition={{ delay: 0.2 + i * 0.05 }}
-                      className="px-3 py-1.5 rounded-full text-[10px] uppercase tracking-wider font-bold glass border"
+                      className="px-3 py-1.5 rounded-full text-[15px] font-medium glass border"
                       style={{
                         borderColor: `${project.color}33`,
-                        color: project.color,
+                        color: "#fff",
                         fontFamily: "'Space Grotesk', sans-serif",
-                        textShadow: `0 0 10px ${project.color}44`
                       }}
                     >
                       {t}
@@ -157,7 +141,7 @@ export default function ProjectModal({
             {/* Skills Demonstrated */}
             {project.skillsDemonstrated && project.skillsDemonstrated.length > 0 && (
               <div className="mb-10">
-                <p className="cinematic-subtitle text-[10px] text-white/40 mb-4">
+                <p className="text-lg font-bold text-white mb-4" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
                   Skills Demonstrated
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -167,7 +151,7 @@ export default function ProjectModal({
                       initial={{ opacity: 0, scale: 0.9 }}
                       animate={{ opacity: 1, scale: 1 }}
                       transition={{ delay: 0.3 + i * 0.05 }}
-                      className="px-4 py-2 rounded-full text-[10px] uppercase tracking-wider font-black glass border border-[#ff003c]/20 text-[#ff003c]/80"
+                      className="px-4 py-2 rounded-full text-[15px] font-medium glass border border-[#ff003c]/20 text-white"
                       style={{ fontFamily: "'Space Grotesk', sans-serif" }}
                     >
                       {skill}
@@ -184,7 +168,7 @@ export default function ProjectModal({
                   href={project.live}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 flex items-center justify-center gap-3 py-4 rounded-full font-bold text-xs uppercase tracking-widest text-black transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_10px_30px_rgba(255,255,255,0.2)]"
+                  className="flex-1 flex items-center justify-center gap-3 py-4 rounded-full font-bold text-base text-black transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_10px_30px_rgba(255,255,255,0.2)]"
                   style={{
                     background: `linear-gradient(135deg, ${project.color}, ${project.accentColor})`,
                     boxShadow: `0 8px 30px ${project.color}33`,
@@ -201,7 +185,7 @@ export default function ProjectModal({
                 href={project.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 flex items-center justify-center gap-3 py-4 rounded-full font-bold text-xs uppercase tracking-widest text-white glass-strong border transition-all duration-300 hover:scale-[1.02]"
+                className="flex-1 flex items-center justify-center gap-3 py-4 rounded-full font-bold text-base text-white glass-strong border transition-all duration-300 hover:scale-[1.02]"
                 style={{
                   borderColor: `${project.color}44`,
                   fontFamily: "'Space Grotesk', sans-serif",

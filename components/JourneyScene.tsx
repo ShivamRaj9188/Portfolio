@@ -108,7 +108,7 @@ function TrainingAchievement({ item }: { item: any }) {
       whileInView={{ opacity: 1, scale: 1 }}
       viewport={{ once: true, amount: 0.2 }}
       transition={{ duration: 0.8 }}
-      className="group relative glass-strong px-6 py-10 md:px-8 md:py-12 rounded-[2.5rem] md:rounded-[3.5rem] border border-white/5 hover:border-[#ff003c]/40 transition-all duration-700 flex flex-col md:flex-row items-center gap-8 md:gap-12 overflow-hidden shadow-2xl"
+      className="group relative glass-strong px-6 py-10 md:px-8 md:py-9 rounded-3xl border border-white/5 hover:border-[#ff003c]/40 transition-all duration-700 flex flex-col md:flex-row items-center gap-8 md:gap-12 overflow-hidden shadow-2xl"
     >
       {/* Background Orbital Glow */}
       <div className="absolute -inset-10 opacity-20 pointer-events-none group-hover:opacity-40 transition-opacity duration-1000"
@@ -119,7 +119,7 @@ function TrainingAchievement({ item }: { item: any }) {
       />
       
       {/* 3D Visual Section */}
-      <div className="w-48 h-48 md:w-56 md:h-56 flex-shrink-0 relative">
+      <div className="w-32 h-32 md:w-44 md:h-44 flex-shrink-0 relative">
         {isInView ? (
           <Canvas dpr={[1, 2]} gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}>
             <ambientLight intensity={1} />
@@ -161,21 +161,21 @@ function TrainingAchievement({ item }: { item: any }) {
       </div>
 
       {/* Content Section */}
-      <div className="relative z-10 flex-1 min-w-0 text-center md:text-left">
+      <div className="relative z-10 flex-1 min-w-0 text-left">
         <div className="flex flex-col xl:flex-row xl:items-center gap-4 mb-6">
           <div className="flex-1">
             <div className="flex items-center gap-3 justify-center md:justify-start mb-2">
               <span className="w-3 h-3 rounded-full bg-[#ff003c] shadow-[0_0_15px_#ff003c] animate-pulse" />
-              <span className="text-xs tracking-[0.4em] text-[#ff003c] font-black uppercase">{item.badge || "Core Specialization"}</span>
+              <span className="text-sm tracking-[0.12em] text-[#ff003c] font-black uppercase">{item.badge || "Core Specialization"}</span>
             </div>
-            <h3 className="text-2xl md:text-3xl lg:text-5xl font-black text-white uppercase tracking-tighter mb-2" style={{ fontFamily: "'Orbitron', sans-serif" }}>
+            <h3 className="text-2xl md:text-4xl font-black text-white uppercase tracking-tighter mb-2" style={{ fontFamily: "'Orbitron', sans-serif" }}>
               {item.title}
             </h3>
             <p className="text-[#ff4d79] text-base font-black tracking-widest uppercase mb-2">
               {item.provider} • {item.period}
             </p>
             {item.role && (
-              <p className="text-white/60 text-sm font-bold tracking-widest uppercase mb-4" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+              <p className="text-white/85 text-sm font-bold tracking-widest uppercase mb-4" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
                 Role: {item.role}
               </p>
             )}
@@ -186,7 +186,7 @@ function TrainingAchievement({ item }: { item: any }) {
               href={item.link}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-shrink-0 self-center md:self-start xl:self-center inline-flex items-center gap-4 px-8 py-4 rounded-full bg-white text-black font-black text-xs uppercase tracking-[0.2em] hover:bg-[#ff003c] hover:text-white transition-all duration-500 shadow-[0_0_30px_rgba(255,255,255,0.1)] group/btn"
+              className="flex-shrink-0 self-center md:self-start xl:self-center inline-flex items-center gap-4 px-8 py-4 rounded-full bg-white text-black font-black text-sm uppercase tracking-[0.12em] hover:bg-[#ff003c] hover:text-white transition-all duration-500 shadow-[0_0_30px_rgba(255,255,255,0.1)] group/btn"
             >
               {item.linkLabel || "Verify Credential"}
               <svg className="w-4 h-4 transform group-hover/btn:translate-x-2 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -197,19 +197,19 @@ function TrainingAchievement({ item }: { item: any }) {
         </div>
 
         {item.tasks && (
-          <p className="text-white/60 text-sm leading-relaxed font-medium mb-4" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+          <p className="text-white/85 text-sm leading-relaxed font-medium mb-4" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
             <span className="text-[#ff003c] font-black">Key Tasks:</span> {item.tasks}
           </p>
         )}
         
-        <p className="text-white/70 text-base md:text-lg leading-relaxed font-medium mb-8" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+        <p className="text-white/85 text-base md:text-lg leading-relaxed font-medium mb-8" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
           {item.description}
         </p>
 
         {/* Skills Gained Tags */}
         <div className="flex flex-wrap gap-3 justify-center md:justify-start">
           {(item.skillsGained || []).map((tag: string) => (
-            <span key={tag} className="px-4 py-2 rounded-[1rem] bg-white/5 border border-white/10 text-[10px] text-white/50 uppercase font-black tracking-widest hover:border-[#ff003c]/40 hover:text-[#ff003c] transition-all duration-300">
+            <span key={tag} className="px-4 py-2 rounded-[1rem] bg-white/5 border border-white/10 text-[13px] text-white/75 uppercase font-black tracking-widest hover:border-[#ff003c]/40 hover:text-[#ff003c] transition-all duration-300">
               {tag}
             </span>
           ))}
@@ -222,14 +222,14 @@ function TrainingAchievement({ item }: { item: any }) {
 export default function JourneyScene() {
   return (
     <section id="about" className="relative w-full overflow-hidden py-20">
-      <JourneyCanvas />
+      <div className="absolute inset-0 opacity-35"><JourneyCanvas /></div>
 
-      <div className="relative z-10 w-full md:w-8/12 lg:w-9/12 md:ml-[12.5%] px-6">
+      <div className="relative z-10 w-full max-w-6xl mx-auto px-6">
         
         {/* Section Header */}
         <div className="mb-12">
-          <p className="text-[#ff003c] text-sm md:text-base tracking-[0.5em] uppercase font-bold mb-8" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-            01 / About Me
+          <p className="text-[#ff003c] text-sm md:text-base tracking-[0.12em] uppercase font-bold mb-8" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+            02 / About Me
           </p>
           
           <ScrubText 
@@ -258,27 +258,27 @@ export default function JourneyScene() {
           <div className="relative z-10">
             <div className="flex items-center gap-3 mb-6">
               <span className="w-3 h-3 rounded-full bg-[#ff003c] shadow-[0_0_15px_#ff003c] animate-pulse" />
-              <span className="text-xs tracking-[0.4em] text-[#ff003c] font-black uppercase" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+              <span className="text-sm tracking-[0.12em] text-[#ff003c] font-black uppercase" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
                 Career Snapshot
               </span>
             </div>
-            <p className="text-white/70 text-base md:text-lg leading-relaxed font-medium" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+            <p className="text-white/85 text-base md:text-lg leading-relaxed font-medium" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
               {aboutMe}
             </p>
           </div>
         </motion.div>
 
         {/* Experience Section */}
-        <div className="mt-20 space-y-16">
-          <div className="flex items-center gap-6 mb-12">
+        <div className="mt-14">
+          <div className="flex items-center gap-6 mb-8">
             <div className="h-px flex-1 bg-gradient-to-r from-transparent via-[#ff003c]/30 to-transparent" />
-            <p className="text-[#ff003c] text-sm md:text-base tracking-[0.6em] uppercase font-black" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+            <p className="text-[#ff003c] text-sm md:text-base tracking-[0.12em] uppercase font-black" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
               Experience
             </p>
             <div className="h-px flex-1 bg-gradient-to-r from-transparent via-[#ff003c]/30 to-transparent" />
           </div>
 
-          <div className="space-y-16 max-w-5xl mx-auto">
+          <div className="space-y-16 ">
             {experience.map((item, i) => (
               <TrainingAchievement key={i} item={item} />
             ))}
@@ -286,16 +286,16 @@ export default function JourneyScene() {
         </div>
 
         {/* Training Section - Planetary Focus */}
-        <div className="mt-20 space-y-16">
-          <div className="flex items-center gap-6 mb-12">
+        <div className="mt-14">
+          <div className="flex items-center gap-6 mb-8">
             <div className="h-px flex-1 bg-gradient-to-r from-transparent via-[#ff003c]/30 to-transparent" />
-            <p className="text-[#ff003c] text-sm md:text-base tracking-[0.6em] uppercase font-black" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+            <p className="text-[#ff003c] text-sm md:text-base tracking-[0.12em] uppercase font-black" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
               Training
             </p>
             <div className="h-px flex-1 bg-gradient-to-r from-transparent via-[#ff003c]/30 to-transparent" />
           </div>
 
-          <div className="space-y-16 max-w-5xl mx-auto">
+          <div className="space-y-16 ">
             {training.map((item, i) => (
               <TrainingAchievement key={i} item={item} />
             ))}
@@ -303,8 +303,8 @@ export default function JourneyScene() {
         </div>
 
         {/* Education Timeline */}
-        <div className="mt-20 space-y-16">
-          <p className="text-[#ff003c] text-sm md:text-base tracking-[0.6em] uppercase font-black border-b border-[#ff003c]/20 pb-6 mb-12" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+        <div className="mt-14">
+          <p className="text-[#ff003c] text-sm md:text-base tracking-[0.12em] uppercase font-black border-b border-[#ff003c]/20 pb-6 mb-12" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
             Educational Core
           </p>
           
@@ -316,20 +316,20 @@ export default function JourneyScene() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.8, delay: i * 0.1 }}
-                className="group glass p-8 rounded-[2rem] border border-white/5 hover:border-[#ff003c]/30 transition-all duration-500 hover:-translate-y-2"
+                className="group glass p-6 rounded-[2rem] border border-white/5 hover:border-[#ff003c]/30 transition-all duration-500 hover:-translate-y-2"
               >
-                <div className="flex flex-col h-full justify-between gap-8">
+                <div className="flex flex-col h-full justify-between gap-2">
                   <div>
-                    <span className="text-white/20 group-hover:text-[#ff003c] text-xs font-bold tracking-widest uppercase transition-colors duration-500">Academic node {i+1}</span>
+                    
                     <h3 className="text-xl md:text-2xl text-white font-black uppercase tracking-tight mt-4 leading-none" style={{ fontFamily: "'Orbitron', sans-serif" }}>
                       {edu.degree}
                     </h3>
-                    <p className="text-white/50 text-sm font-bold uppercase tracking-wider mt-3" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+                    <p className="text-white/75 text-sm font-bold uppercase tracking-wider mt-3" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
                       {edu.institution}
                     </p>
                   </div>
                   <div className="flex items-center justify-between mt-4">
-                    <span className="px-4 py-1.5 rounded-full border border-white/10 text-white/40 text-[10px] uppercase font-black group-hover:border-[#ff003c]/30 group-hover:text-[#ff003c]">
+                    <span className="px-4 py-1.5 rounded-full border border-white/10 text-white/75 text-[13px] uppercase font-black group-hover:border-[#ff003c]/30 group-hover:text-[#ff003c]">
                       {edu.grade}
                     </span>
                   </div>

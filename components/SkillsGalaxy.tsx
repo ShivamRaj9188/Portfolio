@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState, useMemo } from "react";
+import { useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, Sphere, Box, Torus } from "@react-three/drei";
 import * as THREE from "three";
@@ -189,17 +189,9 @@ function SkillsCanvas({ onHover }: { onHover: (label: string | null) => void }) 
 export default function SkillsGalaxy() {
   const [hoveredSkill, setHoveredSkill] = useState<string | null>(null);
 
-  const allSkills = useMemo(() => [
-    ...skills.languages.map((s) => ({ name: s, category: "Language", color: "#ff003c" })),
-    ...skills.frameworks.map((s) => ({ name: s, category: "Framework", color: "#ff1a53" })),
-    ...skills.libraries.map((s) => ({ name: s, category: "Library", color: "#ff0080" })),
-    ...skills.tools.map((s) => ({ name: s, category: "Tool", color: "#ffd700" })),
-    ...skills.soft.map((s) => ({ name: s, category: "Soft Skill", color: "#00ff88" })),
-  ], []);
-
   return (
-    <section id="skills" className="relative w-full min-h-screen flex items-center justify-center overflow-hidden py-32">
-      <SkillsCanvas onHover={setHoveredSkill} />
+    <section id="skills" className="relative w-full min-h-screen flex items-center justify-center overflow-hidden py-24">
+      <div className="absolute inset-x-0 top-[230px] h-[62vh]"><SkillsCanvas onHover={setHoveredSkill} /></div>
 
       {/* Hovered skill label */}
       <AnimatePresence>
@@ -227,8 +219,8 @@ export default function SkillsGalaxy() {
           transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
           className="mb-16"
         >
-          <p className="text-[#ff003c] text-sm md:text-base tracking-[0.5em] uppercase font-bold mb-8" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-            02.5 / Proficiency
+          <p className="text-[#ff003c] text-sm md:text-base tracking-[0.12em] uppercase font-bold mb-8" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+            03 / Proficiency
           </p>
           <h2 
             className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black uppercase leading-[1.1] text-white tracking-tighter"
@@ -236,85 +228,19 @@ export default function SkillsGalaxy() {
           >
             Skills Engine
           </h2>
-          <p className="mt-6 mx-auto text-white/50 text-sm md:text-base font-medium max-w-md leading-relaxed" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+          <p className="mt-6 mx-auto text-white/75 text-sm md:text-base font-medium max-w-md leading-relaxed" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
             Hover over the orbiting objects to explore the technology stack powering my universes.
           </p>
         </motion.div>
 
-        {/* Skill legend */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.8, delay: 0.3 }}
-          className="flex flex-wrap justify-center gap-4 mt-8"
-        >
-          {[
-            { label: "Languages", color: "#ff003c" },
-            { label: "Frameworks & Libraries", color: "#ff1a53" },
-            { label: "Tools & Platforms", color: "#ff0080" },
-            { label: "OS & Scripting", color: "#ffd700" },
-          ].map((cat) => (
-            <div key={cat.label} className="flex items-center gap-3 glass-strong px-6 py-3 rounded-full border border-white/5 hover:border-[#ff003c]/30 transition-colors shadow-[0_4px_15px_rgba(0,0,0,0.5)] cursor-default">
-              <span className="w-2.5 h-2.5 rounded-full shadow-[0_0_8px_currentColor]" style={{ background: cat.color, color: cat.color }} />
-              <span className="text-xs uppercase tracking-[0.2em] text-white/80 font-bold" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-                {cat.label}
-              </span>
+        <dl className="mt-[54vh] glass-strong rounded-3xl w-full max-w-4xl text-left px-6 md:px-10 py-3" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+          {toolsPlatformsTable.map((row) => (
+            <div key={row.category} className="grid md:grid-cols-[240px_1fr] gap-1 md:gap-6 py-5 border-b border-white/15 last:border-0">
+              <dt className="text-lg font-bold text-white">{row.category}</dt>
+              <dd className="text-lg text-white/85">{row.tools}</dd>
             </div>
           ))}
-        </motion.div>
-
-        {/* All skills list */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true, amount: 0.1 }}
-          transition={{ duration: 1, delay: 0.5 }}
-          className="mt-16 flex flex-wrap justify-center gap-3 max-w-4xl"
-        >
-          {allSkills.map((skill) => (
-            <span
-              key={skill.name + skill.category}
-              onMouseEnter={() => setHoveredSkill(skill.name)}
-              onMouseLeave={() => setHoveredSkill(null)}
-              className="px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-[0.2em] glass border border-white/5 text-white/50 hover:text-white hover:border-[#ff003c]/40 hover:bg-[#ff003c]/10 transition-all duration-300 pointer-events-auto cursor-default interactive"
-              style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-            >
-              {skill.name}
-            </span>
-          ))}
-        </motion.div>
-
-        {/* Tools & Platforms Table */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.1 }}
-          transition={{ duration: 1, delay: 0.7 }}
-          className="mt-16 w-full max-w-3xl"
-        >
-          <p className="text-[#ff003c] text-xs tracking-[0.4em] uppercase font-black mb-6 text-center" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-            Tools & Platforms Overview
-          </p>
-          <div className="glass-strong rounded-[2rem] overflow-x-auto border border-white/5 custom-scrollbar">
-            <table className="w-full text-left min-w-[500px]">
-              <thead>
-                <tr className="border-b border-white/10">
-                  <th className="px-4 md:px-6 py-4 text-[10px] uppercase tracking-[0.3em] text-[#ff003c] font-black" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Category</th>
-                  <th className="px-4 md:px-6 py-4 text-[10px] uppercase tracking-[0.3em] text-[#ff003c] font-black" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Tools</th>
-                </tr>
-              </thead>
-              <tbody>
-                {toolsPlatformsTable.map((row, i) => (
-                  <tr key={row.category} className={`border-b border-white/5 hover:bg-[#ff003c]/5 transition-colors duration-300 ${i === toolsPlatformsTable.length - 1 ? 'border-b-0' : ''}`}>
-                    <td className="px-4 md:px-6 py-4 text-xs text-white/80 font-bold uppercase tracking-wider" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>{row.category}</td>
-                    <td className="px-4 md:px-6 py-4 text-xs text-white/50 font-medium whitespace-nowrap md:whitespace-normal" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>{row.tools}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </motion.div>
+        </dl>
       </div>
     </section>
   );

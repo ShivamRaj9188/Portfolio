@@ -3,6 +3,7 @@ import React, { useRef, useState, useMemo } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { motion, AnimatePresence } from "framer-motion";
 import * as THREE from "three";
+import { developer } from "@/data/portfolio";
 
 function ExplosionParticles({ isExploding, onComplete }: { isExploding: boolean; onComplete: () => void }) {
   const pointsRef = useRef<THREE.Points>(null);
@@ -84,9 +85,20 @@ function DispersingPlanets({ isExploding }: { isExploding: boolean }) {
   }, []);
 
   const refs = useRef<(THREE.Mesh | null)[]>([]);
+  // before the bang the seeds circle the spark, clear of the text below
+  const { size } = useThree();
+  const wide = size.width > 768 ? 1 : 0.48;
   const startTime = useRef(0);
 
   useFrame((state, delta) => {
+    if (!isExploding) {
+      refs.current.forEach((ref, i) => {
+        if (!ref) return;
+        const ring = i % 3, a = (i / count) * Math.PI * 2 * 3 + state.clock.elapsedTime * (0.5 - ring * 0.12), r = (3 + ring * 1.7) * wide;
+        ref.position.set(Math.cos(a) * r, 6.4 + Math.sin(a) * r * 0.32, Math.sin(a) * r * -0.6);
+        ref.rotation.y += delta * 0.6;
+      });
+    }
     if (isExploding) {
       if (startTime.current === 0) startTime.current = state.clock.elapsedTime;
       const elapsed = state.clock.elapsedTime - startTime.current;
@@ -163,25 +175,20 @@ export default function BigBangLoader({ onEnter }: { onEnter: () => void }) {
             exit={{ opacity: 0, scale: 2 }}
             transition={{ duration: 0.8 }}
           >
-            <button 
-              onClick={handleInitiate}
-              className="group relative flex flex-col items-center justify-center cursor-pointer p-10"
-            >
-              {/* Outer Pulse Ring */}
-              <div className="absolute w-24 h-24 rounded-full border border-white/10 animate-ping group-hover:border-[#ff003c]/30" />
-              
-              {/* Central Core Dot */}
-              <div className="relative w-6 h-6 rounded-full bg-white shadow-[0_0_30px_rgba(255,255,255,0.8)] group-hover:bg-[#ff003c] group-hover:shadow-[0_0_50px_rgba(255,0,60,1)] transition-all duration-500 scale-100 group-hover:scale-125" />
-              
-              <div className="mt-12 flex flex-col items-center gap-1">
-                <span className="text-white text-[10px] tracking-[1.2em] font-black uppercase opacity-40 group-hover:opacity-100 transition-opacity">
-                  Initiate
-                </span>
-                <span className="text-[#ff003c] text-[8px] tracking-[0.6em] font-black uppercase opacity-0 group-hover:opacity-100 transition-opacity">
-                  Universe
-                </span>
-              </div>
-            </button>
+            <div className="absolute left-1/2 top-[21.5vh] -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white shadow-[0_0_30px_8px_rgba(255,255,255,0.75),0_0_120px_50px_rgba(255,0,60,0.55)]" />
+            <div className="text-center px-6 mt-[30vh] md:mt-[34vh]" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+              <h1 className="text-[34px] md:text-6xl font-black uppercase tracking-tight text-white" style={{ fontFamily: "'Orbitron', sans-serif" }}>{developer.name}</h1>
+              <p className="mt-3 text-lg md:text-2xl font-bold text-white">{developer.title}</p>
+              <p className="mt-5 text-lg md:text-xl text-white/85">Every universe starts with one spark. This one holds my work.</p>
+              <button
+                onClick={handleInitiate}
+                autoFocus
+                className="mt-8 px-9 py-5 md:px-12 md:py-6 rounded-full bg-[#e0002f] text-white text-xl md:text-2xl font-bold cursor-pointer transition-transform duration-300 hover:scale-105 outline-none focus-visible:ring-4 ring-white/60"
+              >
+                Initiate the universe
+              </button>
+              <p className="mt-5 text-base text-white/75">Opens my projects, experience and CV</p>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

@@ -177,15 +177,15 @@ function ContactCanvas() {
 export default function ContactPlanet() {
   return (
     <section id="contact" className="relative w-full min-h-screen flex items-center justify-start overflow-hidden py-24 md:py-32 bg-transparent">
-      <div className="absolute inset-0 pointer-events-none z-0">
+      <div className="absolute inset-0 pointer-events-none z-0 opacity-50">
         <ContactCanvas />
       </div>
 
-      <div className="relative z-10 w-full md:w-8/12 lg:w-7/12 md:ml-[16.66%] px-6 mt-16 md:mt-0">
+      <div className="relative z-10 w-full max-w-6xl mx-auto px-6 mt-16 md:mt-0">
         {/* Header */}
-        <div className="mb-20">
-          <p className="text-[#ff003c] text-sm md:text-base tracking-[0.5em] uppercase font-bold mb-8" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-            04 / Contact
+        <div className="mb-8">
+          <p className="text-[#ff003c] text-sm md:text-base tracking-[0.12em] uppercase font-bold mb-8" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+            05 / Contact
           </p>
           <h2 
             className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black uppercase leading-[1.1] text-white tracking-tighter"
@@ -193,13 +193,13 @@ export default function ContactPlanet() {
           >
             Let&apos;s Connect
           </h2>
-          <p className="mt-6 text-white/50 text-sm md:text-base font-medium max-w-md leading-relaxed" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+          <p className="mt-6 text-white/75 text-sm md:text-base font-medium max-w-md leading-relaxed" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
             Click the orbiting satellites or use the links below to reach out. I am open to new opportunities.
           </p>
         </div>
 
         {/* Contact Cards Grid */}
-        <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-6 mb-20 md:mb-24 relative z-10 pt-4 md:pt-10">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10 relative z-10 pt-4 md:pt-10">
           {contactLinks.map((contact, i) => (
             <motion.a
               key={contact.label}
@@ -211,7 +211,7 @@ export default function ContactPlanet() {
               viewport={{ once: true, amount: 0.2 }}
               transition={{ delay: i * 0.1, duration: 0.8 }}
               whileHover={{ scale: 1.02, y: -5 }}
-              className="glass rounded-[2rem] p-8 border border-white/10 hover:border-[#ff003c]/40 hover:shadow-[0_10px_30px_rgba(255,0,60,0.15)] transition-all duration-500 text-center group cursor-pointer relative overflow-hidden interactive"
+              className="glass rounded-[2rem] p-4 md:p-6 border border-white/10 hover:border-[#ff003c]/40 hover:shadow-[0_10px_30px_rgba(255,0,60,0.15)] transition-all duration-500 text-center group cursor-pointer relative overflow-hidden interactive"
             >
               <div className="absolute inset-0 bg-gradient-to-b from-[#ff003c]/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
               <div className="relative z-10 transition-transform duration-500 group-hover:-translate-y-2">
@@ -220,7 +220,7 @@ export default function ContactPlanet() {
               <p className="font-bold text-white mb-2 group-hover:text-[#ff003c] transition-colors relative z-10 tracking-widest uppercase" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
                 {contact.label}
               </p>
-              <p className="text-white/40 text-[10px] md:text-xs group-hover:text-white transition-colors relative z-10 font-bold break-all px-2" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+              <p className="text-white/75 text-[14px] group-hover:text-white transition-colors relative z-10 font-bold [overflow-wrap:anywhere]" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
                 {contact.label === "Email" ? developer.email : contact.label === "Phone" ? developer.phone : contact.label === "GitHub" ? "ShivamRaj9188" : "shivam-raj-9s"}
               </p>
             </motion.a>
@@ -242,7 +242,7 @@ export default function ContactPlanet() {
           <div className="flex flex-col sm:flex-row items-center gap-5 relative z-10">
             <a
               href={`mailto:${developer.email}`}
-              className="w-full sm:w-auto px-10 py-4 rounded-full font-black text-xs tracking-[0.3em] uppercase text-white bg-[#ff003c] hover:bg-white hover:text-black transition-colors duration-300 shadow-[0_0_20px_rgba(255,0,60,0.3)] text-center"
+              className="w-full sm:w-auto px-10 py-4 rounded-full font-black text-sm tracking-[0.12em] uppercase text-white bg-[#ff003c] hover:bg-white hover:text-black transition-colors duration-300 shadow-[0_0_20px_rgba(255,0,60,0.3)] text-center"
               style={{ fontFamily: "'Space Grotesk', sans-serif" }}
             >
               Send Email
@@ -252,7 +252,7 @@ export default function ContactPlanet() {
                 href={developer.resumeFile}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full sm:w-auto px-10 py-4 rounded-full font-bold text-xs tracking-[0.3em] uppercase text-white border border-[#ff003c]/40 hover:bg-[#ff003c]/10 transition-colors duration-300 text-center flex-1"
+                className="w-full sm:w-auto px-10 py-4 rounded-full font-bold text-sm tracking-[0.12em] uppercase text-white border border-[#ff003c]/40 hover:bg-[#ff003c]/10 transition-colors duration-300 text-center flex-1"
                 style={{ fontFamily: "'Space Grotesk', sans-serif" }}
               >
                 View CV
@@ -267,7 +267,7 @@ export default function ContactPlanet() {
               </a>
             </div>
           </div>
-          <p className="mt-8 text-white/40 text-xs tracking-widest font-bold relative z-10 uppercase" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+          <p className="mt-8 text-white/75 text-sm tracking-widest font-bold relative z-10 uppercase" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
             {developer.phone}
           </p>
         </motion.div>
@@ -278,7 +278,7 @@ export default function ContactPlanet() {
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
           transition={{ delay: 0.6, duration: 1 }}
-          className="text-left text-white/30 text-[10px] font-bold tracking-[0.2em] uppercase mt-24 border-t border-white/10 pt-8"
+          className="text-left text-white/75 text-[13px] font-bold tracking-[0.12em] uppercase mt-24 border-t border-white/10 pt-8"
           style={{ fontFamily: "'Space Grotesk', sans-serif" }}
         >
           © {new Date().getFullYear()} Shivam Raj. All rights reserved.

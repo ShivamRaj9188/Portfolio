@@ -4,19 +4,19 @@ import { motion, AnimatePresence } from "framer-motion";
 import { developer } from "@/data/portfolio";
 
 const navLinks = [
+  { label: "WORK", href: "#projects" },
   { label: "ABOUT", href: "#about" },
   { label: "SKILLS", href: "#skills" },
-  { label: "WORK", href: "#projects" },
-  { label: "CERTS", href: "#achievements" },
+  { label: "CERTIFICATES", href: "#achievements" },
   { label: "CONTACT", href: "#contact" },
 ];
 
 const socialLinks = [
-  { label: "IN", href: developer.linkedin },
-  { label: "GH", href: developer.github },
-  { label: "LC", href: developer.leetcode },
-  { label: "CV", href: developer.resumeFile },
-  { label: "DL", href: developer.resumeFile, download: "Shivam_Raj_CV.pdf", title: "Download CV" },
+  { label: "LinkedIn", href: developer.linkedin },
+  { label: "GitHub", href: developer.github },
+  { label: "LeetCode", href: developer.leetcode },
+  { label: "View CV", href: developer.resumeFile },
+  { label: "Download CV", href: developer.resumeFile, download: "Shivam_Raj_CV.pdf", title: "Download CV" },
 ];
 
 export default function Navbar() {
@@ -30,63 +30,18 @@ export default function Navbar() {
 
   return (
     <>
-      {/* Desktop Fixed UI Overlay */}
-      <div className="hidden md:block fixed inset-0 pointer-events-none z-50">
-        
-        {/* Top Left Logo */}
-        <div className="absolute top-10 left-10 pointer-events-auto">
-          <button
-            onClick={() => scrollTo("#home")}
-            className="text-2xl font-black text-white hover:text-[#ff003c] transition-colors duration-300 interactive tracking-tighter"
-            style={{ fontFamily: "'Orbitron', sans-serif" }}
-          >
-            SR.
-          </button>
-        </div>
-
-        {/* Top Right Navigation Stack */}
-        <nav className="absolute top-10 right-10 flex flex-col items-end gap-2 pointer-events-auto">
-          {navLinks.map((link) => (
-            <button
-              key={link.label}
-              onClick={() => scrollTo(link.href)}
-              className="text-xs uppercase tracking-[0.3em] font-bold text-white/50 hover:text-white transition-colors duration-500 interactive group relative py-1"
-              style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-            >
-              <span className="relative z-10">{link.label}</span>
-              <span className="absolute right-0 top-1/2 -translate-y-1/2 w-0 h-px bg-[#ff003c] transition-all duration-300 group-hover:w-full opacity-0 group-hover:opacity-100" />
-            </button>
+      <header className="hidden md:flex fixed top-0 inset-x-0 z-50 h-16 items-center justify-between px-10 bg-[#020010] border-b border-white/15">
+        <button onClick={() => scrollTo("#home")} className="text-2xl font-black text-white" style={{ fontFamily: "'Orbitron', sans-serif" }}>SR.</button>
+        <nav className="flex items-center gap-9" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+          {[["Work", "#projects"], ["About", "#about"], ["Skills", "#skills"], ["Certificates", "#achievements"], ["Contact", "#contact"]].map(([t, h]) => (
+            <button key={h} onClick={() => scrollTo(h)} className="text-base font-medium text-white/90">{t}</button>
           ))}
+          <a href={developer.resumeFile} className="px-5 py-2 rounded-full bg-[#e0002f] text-white font-bold text-base">CV</a>
         </nav>
-
-        {/* Bottom Left Social Stack */}
-        <div className="absolute bottom-10 left-10 flex flex-col items-start gap-4 pointer-events-auto">
-          {socialLinks.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              target={link.download ? undefined : "_blank"}
-              download={link.download}
-              rel={link.download ? undefined : "noopener noreferrer"}
-              className="text-[10px] font-bold text-white/40 hover:text-[#ff003c] transition-colors duration-300 interactive"
-              style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-            >
-              {link.label}
-            </a>
-          ))}
-        </div>
-
-        {/* Bottom Right Sound/Status Toggle */}
-        <div className="absolute bottom-10 right-10 flex flex-col items-end gap-1 pointer-events-auto">
-          <span className="w-1 h-1 bg-[#ff003c] rounded-full animate-pulse shadow-[0_0_10px_#ff003c]" />
-          <span className="text-[10px] tracking-widest text-white/30 uppercase mt-2 font-bold" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-            SYSTEM ONLINE
-          </span>
-        </div>
-      </div>
+      </header>
 
       {/* Mobile Header (Simplified) */}
-      <header className="md:hidden fixed top-0 left-0 right-0 z-50 p-6 flex justify-between items-center bg-gradient-to-b from-black/80 to-transparent pointer-events-auto">
+      <header className="md:hidden fixed top-0 left-0 right-0 z-50 px-6 py-4 flex justify-between items-center bg-[#020010] border-b border-white/15 pointer-events-auto">
         <button
           onClick={() => scrollTo("#home")}
           className="text-xl font-black text-white"
@@ -133,7 +88,7 @@ export default function Navbar() {
                 >
                   <button
                     onClick={() => scrollTo(link.href)}
-                    className="text-4xl font-black text-white/50 hover:text-[#ff003c] uppercase tracking-widest text-left interactive w-full transition-colors"
+                    className="text-[28px] font-black text-white hover:text-[#ff003c] uppercase tracking-widest text-left interactive w-full transition-colors"
                     style={{ fontFamily: "'Orbitron', sans-serif" }}
                   >
                     {link.label}
@@ -142,7 +97,7 @@ export default function Navbar() {
               ))}
             </nav>
             
-            <div className="absolute bottom-10 left-10 flex gap-6">
+            <div className="mt-12 flex flex-wrap gap-x-7 gap-y-4">
               {socialLinks.map((link, i) => (
                 <motion.a
                   key={link.label}
@@ -152,7 +107,7 @@ export default function Navbar() {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.6 + i * 0.1, duration: 0.5 }}
-                  className="text-xs font-bold text-[#ff003c] tracking-widest uppercase interactive"
+                  className="text-lg font-bold text-white underline underline-offset-4 decoration-[#ff003c] interactive"
                   style={{ fontFamily: "'Space Grotesk', sans-serif" }}
                 >
                   {link.label}
