@@ -1,9 +1,9 @@
 "use client";
-import { useRef, useState } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import { Float, Sphere, Box, Torus } from "@react-three/drei";
+import { useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Html, Sphere, Torus } from "@react-three/drei";
 import * as THREE from "three";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { skills, toolsPlatformsTable } from "@/data/portfolio";
 
 // Central energy core
@@ -31,86 +31,63 @@ function EnergyCore() {
   );
 }
 
-// Orbiting skill cube (languages)
-function OrbitingCube({ angle, radius, speed, color, label, onHover }: {
-  angle: number; radius: number; speed: number; color: string; label: string;
-  onHover: (label: string | null) => void;
+// One planet per skill. Its name shows while it is hovered, tapped or passed over.
+function SkillPlanet({ angle, radius, speed, color, label, yOffset, active, setActive }: {
+  angle: number; radius: number; speed: number; color: string; label: string; yOffset: number;
+  active: string | null; setActive: Dispatch<SetStateAction<string | null>>;
 }) {
   const groupRef = useRef<THREE.Group>(null);
   const meshRef = useRef<THREE.Mesh>(null);
-  const [hovered, setHovered] = useState(false);
+  const t = useRef(angle);
+  const isActive = active === label;
 
-  useFrame(({ clock }) => {
-    if (groupRef.current) {
-      const t = clock.elapsedTime * speed + angle;
-      groupRef.current.position.x = Math.cos(t) * radius;
-      groupRef.current.position.z = Math.sin(t) * radius;
-    }
-    if (meshRef.current) {
-      meshRef.current.rotation.x += 0.02;
-      meshRef.current.rotation.y += 0.015;
-      const scale = hovered ? 1.4 : 1;
-      meshRef.current.scale.lerp(new THREE.Vector3(scale, scale, scale), 0.1);
-    }
+  useFrame((_, delta) => {
+    // the planet waits while its name is showing, so it doesn't slip away from the pointer
+    if (!isActive) t.current += delta * speed;
+    groupRef.current?.position.set(
+      Math.cos(t.current) * radius,
+      yOffset + Math.sin(t.current * 2) * 0.2,
+      Math.sin(t.current) * radius
+    );
+    const scale = isActive ? 1.5 : 1;
+    meshRef.current?.scale.lerp(new THREE.Vector3(scale, scale, scale), 0.1);
   });
 
   return (
     <group ref={groupRef}>
-      <Box
-        ref={meshRef}
-        args={[0.35, 0.35, 0.35]}
-        onPointerEnter={(e) => { e.stopPropagation(); setHovered(true); onHover(label); }}
-        onPointerLeave={() => { setHovered(false); onHover(null); }}
+      <Sphere ref={meshRef} args={[0.24, 24, 24]}>
+        <meshPhongMaterial color={color} emissive={color} emissiveIntensity={isActive ? 1 : 0.5} />
+      </Sphere>
+      {/* Larger invisible target, easy to hit with a mouse or finger */}
+      <mesh
+        onPointerOver={(e) => { e.stopPropagation(); setActive(label); }}
+        onPointerOut={() => setActive((current) => (current === label ? null : current))}
+        onClick={(e) => { e.stopPropagation(); setActive(label); }}
       >
-        <meshPhongMaterial
-          color={color}
-          emissive={color}
-          emissiveIntensity={hovered ? 1.2 : 0.4}
-          wireframe={!hovered}
-        />
-      </Box>
-      {hovered && (
-        <pointLight position={[0, 0, 0]} intensity={2} color={color} distance={5} />
+        <sphereGeometry args={[0.5, 12, 12]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
+      {isActive && (
+        <Html calculatePosition={labelPosition} zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
+          <p
+            className="-translate-x-1/2 whitespace-nowrap rounded-full bg-[#0c0712] border px-5 py-2 text-lg font-bold text-white"
+            style={{ borderColor: color, fontFamily: "'Orbitron', sans-serif" }}
+          >
+            {label}
+          </p>
+        </Html>
       )}
     </group>
   );
 }
 
-// Orbiting sphere (frameworks)
-function OrbitingSphere({ angle, radius, speed, color, label, yOffset, onHover }: {
-  angle: number; radius: number; speed: number; color: string; label: string; yOffset: number;
-  onHover: (label: string | null) => void;
-}) {
-  const groupRef = useRef<THREE.Group>(null);
-  const meshRef = useRef<THREE.Mesh>(null);
-  const [hovered, setHovered] = useState(false);
-
-  useFrame(({ clock }) => {
-    if (groupRef.current) {
-      const t = clock.elapsedTime * speed + angle;
-      groupRef.current.position.x = Math.cos(t) * radius;
-      groupRef.current.position.z = Math.sin(t) * radius;
-      groupRef.current.position.y = yOffset + Math.sin(t * 2) * 0.2;
-    }
-    if (meshRef.current) {
-      const scale = hovered ? 1.5 : 1;
-      meshRef.current.scale.lerp(new THREE.Vector3(scale, scale, scale), 0.1);
-    }
-  });
-
-  return (
-    <group ref={groupRef}>
-      <Sphere
-        ref={meshRef}
-        args={[0.22, 20, 20]}
-        onPointerEnter={(e) => { e.stopPropagation(); setHovered(true); onHover(label); }}
-        onPointerLeave={() => { setHovered(false); onHover(null); }}
-      >
-        <meshPhongMaterial color={color} emissive={color} emissiveIntensity={hovered ? 1 : 0.5} />
-      </Sphere>
-      {hovered && <pointLight position={[0, 0, 0]} intensity={1.5} color={color} distance={4} />}
-    </group>
-  );
+// Just above the planet, kept inside the edges of the screen
+const labelPoint = new THREE.Vector3();
+function labelPosition(el: THREE.Object3D, camera: THREE.Camera, size: { width: number; height: number }) {
+  labelPoint.setFromMatrixPosition(el.matrixWorld).project(camera);
+  const x = (labelPoint.x * 0.5 + 0.5) * size.width;
+  const y = (0.5 - labelPoint.y * 0.5) * size.height;
+  return [Math.min(Math.max(x, 100), size.width - 100), Math.max(y - 78, 0)];
 }
 
 // Orbit ring guide
@@ -123,95 +100,62 @@ function OrbitRing({ radius, color, y = 0 }: { radius: number; color: string; y?
   );
 }
 
-function SkillsCanvas({ onHover }: { onHover: (label: string | null) => void }) {
-  const langColors = ["#ff003c", "#ff1a53", "#ff0080", "#ffd700"];
-  const fwColors = ["#00ff88", "#ff6b6b", "#4ecdc4", "#45b7d1"];
-  const toolColors = ["#fdcb6e", "#e17055", "#74b9ff"];
+const orbits = [
+  { names: skills.languages, radius: 2.5, speed: 0.3, y: 0, ring: "#ff003c", colors: ["#ff003c", "#ff1a53", "#ff0080", "#ffd700"] },
+  { names: skills.frameworksLibraries, radius: 4, speed: 0.2, y: 0.5, ring: "#ff1a53", colors: ["#00ff88", "#ff6b6b", "#4ecdc4", "#45b7d1"] },
+  { names: [...skills.toolsPlatforms, ...skills.osScripting], radius: 5.5, speed: 0.13, y: -0.5, ring: "#ff0080", colors: ["#fdcb6e", "#e17055", "#74b9ff"] },
+];
 
+function SkillSystem() {
+  const [active, setActive] = useState<string | null>(null);
+  const narrow = useThree((state) => state.size.width < 640);
   return (
-    <Canvas 
+    <group scale={narrow ? 0.62 : 1}>
+      <EnergyCore />
+      {orbits.map((orbit) => (
+        <group key={orbit.ring}>
+          <OrbitRing radius={orbit.radius} color={orbit.ring} y={orbit.y} />
+          {orbit.names.map((name, i) => (
+            <SkillPlanet
+              key={name}
+              angle={(i / orbit.names.length) * Math.PI * 2}
+              radius={orbit.radius}
+              speed={orbit.speed}
+              color={orbit.colors[i % orbit.colors.length]}
+              label={name}
+              yOffset={orbit.y}
+              active={active}
+              setActive={setActive}
+            />
+          ))}
+        </group>
+      ))}
+    </group>
+  );
+}
+
+function SkillsCanvas() {
+  return (
+    <Canvas
       dpr={[1, 1.5]}
-      camera={{ position: [0, 3, 10], fov: 60 }} 
-      gl={{ antialias: false, alpha: true }} 
+      camera={{ position: [0, 5, 9.5], fov: 60 }}
+      gl={{ antialias: false, alpha: true }}
       style={{ position: "absolute", inset: 0 }}
     >
       <ambientLight intensity={0.3} />
       <pointLight position={[0, 10, 0]} intensity={1} color="white" />
-      <EnergyCore />
-
-      {/* Language cubes – inner orbit */}
-      <OrbitRing radius={2.5} color="#ff003c" />
-      {skills.languages.map((lang, i) => (
-        <OrbitingCube
-          key={lang}
-          angle={(i / skills.languages.length) * Math.PI * 2}
-          radius={2.5}
-          speed={0.4}
-          color={langColors[i % langColors.length]}
-          label={lang}
-          onHover={onHover}
-        />
-      ))}
-
-      {/* Framework spheres – middle orbit */}
-      <OrbitRing radius={4} color="#ff1a53" y={0.5} />
-      {skills.frameworks.map((fw, i) => (
-        <OrbitingSphere
-          key={fw}
-          angle={(i / skills.frameworks.length) * Math.PI * 2}
-          radius={4}
-          speed={0.25}
-          color={fwColors[i % fwColors.length]}
-          label={fw}
-          yOffset={0.5}
-          onHover={onHover}
-        />
-      ))}
-
-      {/* Tool rings – outer orbit */}
-      <OrbitRing radius={5.5} color="#ff0080" y={-0.5} />
-      {skills.tools.map((tool, i) => (
-        <OrbitingSphere
-          key={tool}
-          angle={(i / skills.tools.length) * Math.PI * 2}
-          radius={5.5}
-          speed={0.15}
-          color={toolColors[i % toolColors.length]}
-          label={tool}
-          yOffset={-0.5}
-          onHover={onHover}
-        />
-      ))}
+      <SkillSystem />
     </Canvas>
   );
 }
 
 export default function SkillsGalaxy() {
-  const [hoveredSkill, setHoveredSkill] = useState<string | null>(null);
-
   return (
     <section id="skills" className="relative w-full min-h-screen flex items-center justify-center overflow-hidden py-24">
-      <div className="absolute inset-x-0 top-[230px] h-[62vh]"><SkillsCanvas onHover={setHoveredSkill} /></div>
+      <div className="absolute inset-x-0 top-[230px] h-[62vh]"><SkillsCanvas /></div>
 
-      {/* Hovered skill label */}
-      <AnimatePresence>
-        {hoveredSkill && (
-          <motion.div
-            key={hoveredSkill}
-            initial={{ opacity: 0, y: 10, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.9 }}
-            className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-20"
-          >
-            <div className="glass-strong rounded-2xl px-6 py-3 text-center glow-red-dark">
-              <p className="text-xl font-bold text-[#ff003c]" style={{ fontFamily: "'Orbitron', sans-serif" }}>{hoveredSkill}</p>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Section content */}
-      <div className="relative z-10 w-full md:w-10/12 lg:w-8/12 px-6 h-full flex flex-col justify-center items-center text-center">
+      {/* Section content: lets the pointer through to the planets behind it */}
+      <div className="pointer-events-none relative z-10 w-full md:w-10/12 lg:w-8/12 px-6 h-full flex flex-col justify-center items-center text-center">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -229,11 +173,11 @@ export default function SkillsGalaxy() {
             Skills Engine
           </h2>
           <p className="mt-6 mx-auto text-white/75 text-sm md:text-base font-medium max-w-md leading-relaxed" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-            Hover over the orbiting objects to explore the technology stack powering my universes.
+            Hover over or tap the orbiting planets to explore the technology stack powering my universes.
           </p>
         </motion.div>
 
-        <dl className="mt-[54vh] glass-strong rounded-3xl w-full max-w-4xl text-left px-6 md:px-10 py-3" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+        <dl className="pointer-events-auto mt-[54vh] glass-strong rounded-3xl w-full max-w-4xl text-left px-6 md:px-10 py-3" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
           {toolsPlatformsTable.map((row) => (
             <div key={row.category} className="grid md:grid-cols-[240px_1fr] gap-1 md:gap-6 py-5 border-b border-white/15 last:border-0">
               <dt className="text-lg font-bold text-white">{row.category}</dt>

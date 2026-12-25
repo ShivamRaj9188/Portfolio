@@ -66,7 +66,7 @@ export const training = [
 export const skills = {
   languages: ["JavaScript", "TypeScript", "Java", "Python", "C++"],
   frameworksLibraries: ["React", "Node.js", "Express", "Spring Boot", "OpenCV", "NumPy", "Pandas"],
-  toolsPlatforms: ["Git", "GitHub", "MongoDB", "PostgreSQL", "Vercel"],
+  toolsPlatforms: ["Git", "GitHub", "MongoDB", "PostgreSQL", "Vercel", "VS Code"],
   osScripting: ["Linux", "Bash", "Windows"],
   // Keep old keys for backward compat with 3D orbital canvas
   frameworks: ["React", "Node.js", "Express", "Spring Boot"],

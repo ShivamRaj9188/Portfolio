@@ -1,9 +1,9 @@
 "use client";
 import { useRef, useMemo } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Float, Sphere, Torus } from "@react-three/drei";
+import { Float } from "@react-three/drei";
 import * as THREE from "three";
-import { motion, useInView } from "framer-motion";
+import { motion } from "framer-motion";
 import { education, experience, training, aboutMe } from "@/data/portfolio";
 import ScrubText from "./ScrubText";
 
@@ -96,14 +96,39 @@ function JourneyCanvas() {
   );
 }
 
-// Training Achievement Component with Optimized 3D Visuals
-function TrainingAchievement({ item }: { item: any }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: false, amount: 0.1 }); 
+// Drawn as SVG, not WebGL: browsers drop scenes when a page runs too many, which left these blank
+function SidePlanet() {
+  const orbit = "M 12 100 A 88 26 0 0 1 188 100";
+  const front = "M 188 100 A 88 26 0 0 1 12 100";
+  return (
+    <svg viewBox="0 0 200 200" className="w-full h-full overflow-visible" aria-hidden="true">
+      <defs>
+        <radialGradient id="side-planet" cx="38%" cy="32%" r="75%">
+          <stop offset="0%" stopColor="#ff4d79" />
+          <stop offset="45%" stopColor="#ff003c" />
+          <stop offset="100%" stopColor="#8f0022" />
+        </radialGradient>
+      </defs>
+      <motion.g animate={{ y: [-5, 5, -5] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}>
+        <g transform="rotate(-14 100 100)">
+          <path d={orbit} fill="none" stroke="#ffd0dc" strokeOpacity="0.45" strokeWidth="2" />
+          <circle cx="100" cy="100" r="46" fill="url(#side-planet)" />
+          <path d={front} fill="none" stroke="#ffd0dc" strokeOpacity="0.8" strokeWidth="2" />
+          {[0, 1, 2].map((i) => (
+            <circle key={i} r="6" fill="#ff4d79">
+              <animateMotion dur="12s" begin={`${-4 * i}s`} repeatCount="indefinite" path="M 188 100 A 88 26 0 0 1 12 100 A 88 26 0 0 1 188 100" />
+            </circle>
+          ))}
+        </g>
+      </motion.g>
+    </svg>
+  );
+}
 
+// Training Achievement Component
+function TrainingAchievement({ item }: { item: any }) {
   return (
     <motion.div
-      ref={ref}
       initial={{ opacity: 0, scale: 0.9 }}
       whileInView={{ opacity: 1, scale: 1 }}
       viewport={{ once: true, amount: 0.2 }}
@@ -120,40 +145,8 @@ function TrainingAchievement({ item }: { item: any }) {
       
       {/* 3D Visual Section */}
       <div className="w-32 h-32 md:w-44 md:h-44 flex-shrink-0 relative">
-        {isInView ? (
-          <Canvas dpr={[1, 2]} gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}>
-            <ambientLight intensity={1} />
-            <pointLight position={[5, 5, 5]} intensity={1.5} color="#ff003c" />
-            <Float speed={1.5} rotationIntensity={0.8} floatIntensity={0.8}>
-              {/* Restored segments back to original high quality */}
-              <Sphere args={[1.5, 32, 32]}>
-                <meshPhongMaterial
-                  color="#ff003c"
-                  emissive="#ff003c"
-                  emissiveIntensity={0.5}
-                  shininess={80}
-                />
-              </Sphere>
-              {/* Restored segments for Torus */}
-              <Torus args={[2.5, 0.03, 8, 48]} rotation={[Math.PI / 2.5, 0, 0]}>
-                <meshPhongMaterial color="white" emissive="#ff4d79" emissiveIntensity={1} transparent opacity={0.6} />
-              </Torus>
-              {/* Achievement Satellites */}
-              {[0, 1, 2].map((i) => (
-                <mesh key={i} position={[Math.cos(i * 2.1) * 3, Math.sin(i * 2.1) * 3, 0]}>
-                  <sphereGeometry args={[0.2, 8, 8]} />
-                  <meshPhongMaterial color="#ff003c" emissive="#ff003c" emissiveIntensity={2} />
-                </mesh>
-              ))}
-            </Float>
-          </Canvas>
-        ) : (
-          <div className="absolute inset-0 flex items-center justify-center">
-            {/* Visual placeholder while off-screen */}
-            <div className="w-24 h-24 rounded-full bg-[#ff003c]/10 border border-[#ff003c]/20 animate-pulse" />
-          </div>
-        )}
-        
+        <SidePlanet />
+
         {/* Floating Icons/Labels Overlay */}
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
           <div className="w-full h-full border border-white/5 rounded-full animate-spin-slow opacity-10" />
